@@ -20,7 +20,8 @@ export async function GET(req: NextRequest) {
     {
       cookies: {
         getAll: () => cookieStore.getAll(),
-        setAll: (cookiesToSet: Array<{ name: string; value: string; options?: Parameters<typeof response.cookies.set>[2] }>) => {
+        setAll: (list: Array<{ name: string; value: string; options?: Parameters<typeof cookieStore.set>[2] }>) =>
+  list.forEach(({ name, value, options }) => cookieStore.set(name, value, options)),
       },
     }
   );

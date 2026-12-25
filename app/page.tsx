@@ -1,6 +1,7 @@
+export const dynamic = 'force-dynamic';
+
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
 import TripDashboardClient from '@/components/TripDashboardClient';
 
 export default async function HomePage() {
@@ -11,8 +12,13 @@ export default async function HomePage() {
     { cookies: { getAll: () => cookieStore.getAll(), setAll: () => {} } }
   );
 
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect('/login');
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return <TripDashboardClient tripId="" userEmail="" />;
+  }
 
   const { data: existingTrips } = await supabase
     .from('trips')

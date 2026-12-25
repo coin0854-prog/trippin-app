@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import SocialLoginButtons from '@/components/SocialLoginButtons';
 
 export default function LoginPage() {

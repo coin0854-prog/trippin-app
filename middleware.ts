@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
-const PUBLIC_PATHS = ['/login', '/auth/callback', '/api/auth/naver'];
-
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -32,18 +30,8 @@ export async function middleware(request: NextRequest) {
         },
       },
     });
-
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    const pathname = request.nextUrl.pathname;
-    const isPublic = PUBLIC_PATHS.some((p) => pathname.startsWith(p));
-
-    if (!user && !isPublic) {
-      const loginUrl = request.nextUrl.clone();
-      loginUrl.pathname = '/login';
-      return NextResponse.redirect(loginUrl);
-    }
+    // 로그인된 사용자의 세션 쿠키만 조용히 갱신 (비로그인 사용자도 접속 허용)
+    await supabase.auth.getUser();
   } catch {
     return response;
   }

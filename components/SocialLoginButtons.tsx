@@ -1,26 +1,38 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { createBrowserClient } from '@supabase/ssr';
 
 export default function SocialLoginButtons() {
   const [loadingProvider, setLoadingProvider] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const supabase = createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
+  // 브라우저 뒤로가기(bfcache)로 돌아왔을 때 버튼 멈춤 해제
+  useEffect(() => {
+    const resetLoading = () => setLoadingProvider(null);
+    window.addEventListener('pageshow', resetLoading);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') setLoadingProvider(null);
+    });
+    return () => {
+      window.removeEventListener('pageshow', resetLoading);
+    };
+  }, []);
 
   const handleSupabaseOAuth = async (provider: 'google' | 'kakao') => {
     setErrorMsg(null);
     setLoadingProvider(provider);
+    const supabase = createBrowserClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    );
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: { redirectTo: `${window.location.origin}/auth/callback?next=/` },
     });
     if (error) {
-      setErrorMsg(`${provider === 'google' ? '구글' : '카카오'} 로그인을 시작할 수 없습니다.`);
+      setErrorMsg(`${provider === 'google' ? '구글' : '카카오'} 로그인 설정이 아직 완료되지 않았습니다.`);
       setLoadingProvider(null);
     }
   };
@@ -34,7 +46,9 @@ export default function SocialLoginButtons() {
   return (
     <div className="w-full max-w-sm space-y-3">
       {errorMsg && (
-        <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-600">{errorMsg}</p>
+        <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-600">
+          {errorMsg}
+        </p>
       )}
       <button
         type="button"
@@ -60,6 +74,12 @@ export default function SocialLoginButtons() {
       >
         {loadingProvider === 'naver' ? '네이버 연결 중...' : '네이버 계정으로 계속하기'}
       </button>
+
+      <div className="pt-2 text-center">
+        <Link href="/" className="text-xs font-medium text-slate-500 underline hover:text-slate-800">
+          로그인 없이 먼저 둘러보기
+        </Link>
+      </div>
     </div>
   );
 }
